@@ -16,7 +16,24 @@ export default function UserMenu() {
   }, [])
 
   if (!user) {
-    return <Link href="/auth" className="text-blue-600 hover:underline">Login / Sign Up</Link>
+    return (
+      <div className="relative">
+        <Link
+          href="/auth"
+          className="
+            inline-block
+            px-4 py-2
+            bg-purple-600 text-white
+            rounded-md
+            hover:bg-purple-800
+            focus:outline-none focus:ring-2 focus:ring-blue-400
+            transition
+          "
+        >
+          Login / Sign Up
+        </Link>
+      </div>
+    )
   }
 
   return (

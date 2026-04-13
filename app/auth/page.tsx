@@ -26,7 +26,7 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="flex flex-col items-start justify-start bg-white px-10 py-7">
+    <div className="flex flex-col items-start justify-start bg-white px-10 py-25">
 
 
       <h1 className="flex space-x-10 mb-10">

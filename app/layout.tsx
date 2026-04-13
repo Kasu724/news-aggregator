@@ -50,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="sticky top-20">
               <Link 
                 href="/" 
-                className="text-lg font-medium block px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                className="text-md font-medium block px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300"
               >
                 Popular
               </Link>
