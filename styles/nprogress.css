@@ -1,12 +1,13 @@
 #nprogress {
-    pointer-events: none;
-  }
-  
-  #nprogress .bar {
-    background: #8e24aa; /* YouTube-like red bar */
-    height: 3px;
-  }
-  
-  #nprogress .spinner {
-    display: none;
-  }
+  pointer-events: none;
+}
+
+#nprogress .bar {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+  height: 3px;
+}
+
+#nprogress .spinner {
+  display: none;
+}

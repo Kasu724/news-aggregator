@@ -7,31 +7,32 @@ export default function SearchBar() {
   const router = useRouter()
   const [query, setQuery] = useState('')
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    router.push(`/results?search_query=${encodeURIComponent(query)}`)
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault()
+
+    const trimmedQuery = query.trim()
+    const nextRoute = trimmedQuery
+      ? `/results?search_query=${encodeURIComponent(trimmedQuery)}`
+      : '/results'
+
+    router.push(nextRoute)
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="flex w-1/3 mx-auto"
-    >
+    <form onSubmit={handleSubmit} className="search-form">
+      <label htmlFor="article-search" className="sr-only">
+        Search articles
+      </label>
       <input
+        id="article-search"
         type="text"
         placeholder="Search articles..."
         value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className="flex-grow border rounded-l-3xl px-3 py-2"
+        onChange={(event) => setQuery(event.target.value)}
+        className="search-input"
       />
-      <button 
-        type="submit"
-        className="bg-gray-300 hover:bg-gray-400 transition border px-4 rounded-r-3xl cursor-pointer">
-          <img
-            src="/icons/search.png"
-            alt="Search Icon"
-            className="h-5 w-auto mr-1 mb-0.5 inline-block"
-          />
+      <button type="submit" className="search-submit" aria-label="Search articles">
+        <img src="/icons/search.png" alt="" className="h-5 w-auto" />
       </button>
     </form>
   )

@@ -1,20 +1,17 @@
-import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabaseClient';
+import { NextResponse } from 'next/server'
+
+import { getArticles } from '@/lib/articles'
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const query = searchParams.get('q') || '';
+  const { searchParams } = new URL(request.url)
 
-  // Only select articles from the database
-  const { data: articles, error } = await supabase
-    .from('articles')
-    .select('id, title, description, image_url, url, published_at, category')
-    .ilike('title', `%${query}%`)
-    .order('published_at', { ascending: false })
-    .limit(50);
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  try {
+    const articles = await getArticles(searchParams.get('q'))
+    return NextResponse.json({ articles })
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Unable to load articles.' },
+      { status: 500 }
+    )
   }
-  return NextResponse.json({ articles });
 }

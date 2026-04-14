@@ -1,86 +1,80 @@
 // Run with "node scripts/ingest.js"
 
-import dotenv from 'dotenv';
-dotenv.config({ path: './.env.local' });
+import dotenv from 'dotenv'
+import fetch from 'node-fetch'
+import { createClient } from '@supabase/supabase-js'
 
-import fetch from 'node-fetch';
-import { createClient } from '@supabase/supabase-js';
+import { getCategory } from '../utils/categorizer.mjs'
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
+dotenv.config({ path: './.env.local' })
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabasePublishableKey =
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-);
+const supabaseKey =
+  process.env.SUPABASE_SECRET_KEY ??
+  process.env.SUPABASE_SERVICE_ROLE_KEY ??
+  supabasePublishableKey
 
-/**
- * getCategoryForText - Calls the Python classifier service to classify the given text.
- *
- * @param {string} text - The text to classify.
- * @returns {Promise<string>} - The predicted category, or "General" if classification fails.
- */
-async function getCategoryForText(text) {
-  try {
-    const response = await fetch('http://localhost:8000/classify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }),
-    });
-    if (!response.ok) {
-      throw new Error('Classifier service error: ' + response.statusText);
-    }
-    const result = await response.json();
-    return result.category || "General";
-  } catch (error) {
-    console.error("Error calling classifier service:", error.message);
-    return "General";
-  }
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error('Missing Supabase environment variables for ingestion.')
 }
 
-/**
- * ingest - Fetches articles from NewsAPI, categorizes them using the classifier service,
- * and upserts them into the Supabase database.
- */
+if (!process.env.NEWSAPI_KEY) {
+  throw new Error('Missing NEWSAPI_KEY.')
+}
+
+const supabase = createClient(supabaseUrl, supabaseKey)
+
 async function ingest() {
-  try {
-    const res = await fetch(
-      `https://newsapi.org/v2/top-headlines?country=us&pageSize=50&apiKey=${process.env.NEWSAPI_KEY}`
-    );
-    const json = await res.json();
+  const response = await fetch(
+    `https://newsapi.org/v2/top-headlines?country=us&pageSize=50&apiKey=${process.env.NEWSAPI_KEY}`
+  )
 
-    if (!json.articles) throw new Error('No articles returned from NewsAPI');
+  if (!response.ok) {
+    throw new Error(`NewsAPI request failed: ${response.status} ${response.statusText}`)
+  }
 
-    for (const item of json.articles) {
-      const { title, description, url, urlToImage, publishedAt } = item;
-      // Combine title and description for better context for classification
-      const fullText = title + (description ? ' ' + description : '');
-      const category = await getCategoryForText(fullText);
+  const payload = await response.json()
 
-      const { error } = await supabase
-        .from('articles')
-        .upsert(
-          {
-            title,
-            description,
-            url,
-            image_url: urlToImage,
-            published_at: publishedAt,
-            category,
-          },
-          { onConflict: 'url' }
-        );
-      if (error) {
-        console.error(`Upsert error for "${title}":`, error.message);
-      } else {
-        console.log(`Upserted "${title}" as category: ${category}`);
-      }
+  if (!payload.articles) {
+    throw new Error('No articles returned from NewsAPI.')
+  }
+
+  for (const item of payload.articles) {
+    const { title, description, url, urlToImage, publishedAt } = item
+
+    if (!title || !url) {
+      continue
     }
 
-    console.log('Ingestion complete!');
-  } catch (err) {
-    console.error('Error during ingestion:', err.message);
+    const fullText = [title, description].filter(Boolean).join(' ')
+    const category = await getCategory(fullText)
+
+    const { error } = await supabase.from('articles').upsert(
+      {
+        title,
+        description,
+        url,
+        image_url: urlToImage,
+        published_at: publishedAt,
+        category,
+      },
+      { onConflict: 'url' }
+    )
+
+    if (error) {
+      console.error(`Upsert error for "${title}":`, error.message)
+    } else {
+      console.log(`Upserted "${title}" as ${category}`)
+    }
   }
+
+  console.log('Ingestion complete.')
 }
 
-ingest().catch(err => {
-  console.error('Error during ingestion:', err.message);
-  process.exit(1);
-});
+ingest().catch((error) => {
+  console.error('Error during ingestion:', error instanceof Error ? error.message : error)
+  process.exit(1)
+})

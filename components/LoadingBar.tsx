@@ -1,33 +1,32 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
+
 import '@/styles/nprogress.css'
 
 export default function LoadingBar() {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
 
   useEffect(() => {
-    // Configure NProgress: no spinner, custom trickle speed
-    NProgress.configure({ showSpinner: false, trickleSpeed: 200 });
+    NProgress.configure({ showSpinner: false, trickleSpeed: 180 })
+  }, [])
 
-    // Start the progress bar on route change
-    NProgress.start();
+  useEffect(() => {
+    NProgress.start()
 
-    // Add a slight delay before marking as done, to ensure a visible animation
     const timer = setTimeout(() => {
-      NProgress.done();
-    }, 500); // Adjust the delay (in milliseconds) as needed
+      NProgress.done()
+    }, 350)
 
-    // Cleanup: clear timer and finish the progress bar when route changes
     return () => {
-      clearTimeout(timer);
-      NProgress.done();
+      clearTimeout(timer)
+      NProgress.done()
     }
-  }, [pathname, searchParams]);
+  }, [pathname])
 
-  return null;
+  return null
 }

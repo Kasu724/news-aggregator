@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+
 import { supabase } from '@/lib/supabaseClient'
 
 export default function AuthPage() {
@@ -26,56 +27,63 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="flex flex-col items-start justify-start bg-white px-10 py-25">
+    <div className="auth-shell">
+      <section className="auth-panel">
+        <div className="auth-panel__intro">
+          <p className="page-eyebrow">myNews</p>
+          <h1 className="auth-panel__title">Sign in to keep your news feed in reach.</h1>
+          <p className="auth-panel__copy">
+            The current app uses Supabase Auth for email/password and Google sign-in. Article
+            ingestion and classification stay separate from authentication.
+          </p>
+        </div>
 
+        <div className="auth-panel__form">
+          <div className="auth-tabs">
+            <button
+              type="button"
+              className={`auth-tab ${mode === 'login' ? 'auth-tab--active' : ''}`}
+              onClick={() => setMode('login')}
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              className={`auth-tab ${mode === 'signup' ? 'auth-tab--active' : ''}`}
+              onClick={() => setMode('signup')}
+            >
+              Create Account
+            </button>
+          </div>
 
-      <h1 className="flex space-x-10 mb-10">
-        <button
-          className={`px-4 py-2 cursor-pointer text-5xl ${mode === 'login' ? 'font-bold border-b-2 border-black' : 'text-gray-500'}`}
-          onClick={() => setMode('login')}
-        >
-          Login
-        </button>
-        <button
-          className={`px-4 py-2 cursor-pointer text-5xl ${mode === 'signup' ? 'font-bold border-b-2 border-black' : 'text-gray-500'}`}
-          onClick={() => setMode('signup')}
-        >
-          Create Account
-        </button>
-      </h1>
+          <div className="auth-form-stack">
+            <input
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="auth-input"
+            />
+            <input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="auth-input"
+            />
 
-      <input
-        type="email"
-        placeholder="Email address"
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        className="border rounded px-4 py-4 mb-8 w-full max-w-xl text-xl"
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={e => setPassword(e.target.value)}
-        className="border rounded px-4 py-4 mb-10 w-full max-w-xl text-xl"
-      />
+            <button type="button" onClick={handleEmailAuth} className="auth-submit">
+              {mode === 'login' ? 'Login' : 'Create Account'}
+            </button>
 
-      <button
-        onClick={handleEmailAuth}
-        className="w-full max-w-xl px-4 py-4 bg-black text-white rounded mb-4 text-xl"
-      >
-        {mode === 'login' ? 'Login' : 'Create Account'}
-      </button>
+            <div className="auth-divider">or</div>
 
-      <div className="w-full max-w-xl text-center text-xl text-gray-500 mb-4">
-        or
-      </div>
-
-      <button
-        onClick={handleGoogleAuth}
-        className="w-full max-w-xl px-4 py-4 border rounded flex justify-center items-center text-xl"
-      >
-        Continue with Google
-      </button>
+            <button type="button" onClick={handleGoogleAuth} className="auth-google">
+              Continue with Google
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
